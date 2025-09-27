@@ -1,4 +1,4 @@
-# To-Do Advanced (React + TypeScript)
+# To-Do List (React + TypeScript)
 
 Scaffolded project including:
 - React + TypeScript (Vite)
@@ -17,5 +17,3 @@ Files created:
 - package.json, vite.config.ts, tsconfig.json
 - tailwind & postcss config
 - src/ (components, hooks, styles)
-
-This scaffold is intended to be a starting point for the coding challenge.
