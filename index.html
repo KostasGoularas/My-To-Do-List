@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My To-Do List</title>
+  <style>
+/* Added: style filter buttons like edit button */
+.filter-btn, .filter-buttons button {
+    background: linear-gradient(90deg, #ffffff00, #ffffff00);
+    border: 1px solid #e2e8f0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.filter-btn:hover, .filter-buttons button:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+.filter-btn.active { background: #0ea5a4; color: white; border-color: transparent; }
+</style>
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  <script>
+/* Added: filter buttons functionality and drag-and-drop reordering */
+(function(){
+  function qs(s, e) { return (e||document).querySelector(s); }
+  function qsa(s,e){ return (e||document).querySelectorAll(s); }
+
+  // helper: apply filter to tasks (assumes tasks have data-completed attr)
+  function applyFilter(mode){
+    qsa('.filter-btn').forEach(b=>b.classList.remove('active'));
+    var btn = qs('.filter-btn[data-mode="'+mode+'"]');
+    if(btn) btn.classList.add('active');
+    qsa('.task-item').forEach(function(item){
+      var completed = item.getAttribute('data-completed') === 'true';
+      if(mode === 'all') item.style.display = '';
+      else if(mode === 'completed') item.style.display = completed ? '' : 'none';
+      else if(mode === 'pending') item.style.display = completed ? 'none' : '';
+    });
+  }
+
+  // attach to buttons
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.matches('.filter-btn')){
+      var m = t.dataset.mode || t.getAttribute('data-mode');
+      applyFilter(m || 'all');
+    }
+  });
+
+  // basic drag-and-drop reordering assuming tasks are in .tasks-list
+  var dragSrc = null;
+  function handleDragStart(e){
+    dragSrc = this;
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/html', this.outerHTML); } catch(err){}
+    this.classList.add('dragging');
+  }
+  function handleDragOver(e){
+    if(e.preventDefault) e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    return false;
+  }
+  function handleDragEnter(e){ this.classList.add('over'); }
+  function handleDragLeave(e){ this.classList.remove('over'); }
+  function handleDrop(e){
+    if(e.stopPropagation) e.stopPropagation();
+    if(dragSrc != this){
+      // swap nodes
+      var list = this.parentNode;
+      var srcIndex = Array.prototype.indexOf.call(list.children, dragSrc);
+      var destIndex = Array.prototype.indexOf.call(list.children, this);
+      if(srcIndex < destIndex){
+        list.insertBefore(dragSrc, this.nextSibling);
+      } else {
+        list.insertBefore(dragSrc, this);
+      }
+    }
+    return false;
+  }
+  function handleDragEnd(e){
+    qsa('.task-item').forEach(function(item){
+      item.classList.remove('over');
+      item.classList.remove('dragging');
+    });
+  }
+
+  function enableDnD(){
+    var items = qsa('.task-item');
+    items.forEach(function(item){
+      item.setAttribute('draggable','true');
+      item.addEventListener('dragstart', handleDragStart, false);
+      item.addEventListener('dragenter', handleDragEnter, false);
+      item.addEventListener('dragover', handleDragOver, false);
+      item.addEventListener('dragleave', handleDragLeave, false);
+      item.addEventListener('drop', handleDrop, false);
+      item.addEventListener('dragend', handleDragEnd, false);
+    });
+  }
+
+  // run on DOM ready
+  document.addEventListener('DOMContentLoaded', function(){
+    // add filter buttons if not present
+    if(!qs('.filter-buttons')){
+      var hb = document.createElement('div');
+      hb.className = 'filter-buttons';
+      hb.innerHTML = '<button class="filter-btn" data-mode="all">All</button> <button class="filter-btn" data-mode="completed">Completed</button> <button class="filter-btn" data-mode="pending">Pending</button>';
+      var header = qs('.header') || qs('header') || qs('h1');
+      if(header && header.parentNode) header.parentNode.insertBefore(hb, header.nextSibling);
+    }
+    enableDnD();
+    applyFilter('all');
+  });
+})();
+</script>
+</body>
+</html>

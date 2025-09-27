@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom small theme tweaks */
+:root{
+  --card-bg: #ffffff;
+}
+
+/* subtle card shadow */
+.shadow-sm {
+  box-shadow: 0 1px 6px rgba(2,6,23,0.04);
+}
+
+/* gentle enter/exit transitions used by adding/removing classes */
+.fade-enter {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.fade-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.fade-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+.fade-exit-active {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+/* small responsive helpers */
+@media (max-width: 640px){
+  .max-w-2xl { max-width: 100% !important; border-radius: 12px; }
+}
+
+
+/* Enhanced theme helpers */
+:root{ --bg-gradient: linear-gradient(180deg,#f8fbff,#ffffff);} 
+.dark .card { background: #0f1724; }
+
+
+/* === Custom enhancements ===
+- Added background gradient variable
+- Dark mode card helper
+*/
+:root {
+  --bg-gradient: linear-gradient(180deg,#f8fbff,#ffffff);
+}
+.dark .card {
+  background: #0f1724;
+}
